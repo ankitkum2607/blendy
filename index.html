@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blendy — Real fruit smoothies</title>
+<style>
+@font-face{font-family:Poppins;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/poppins-700.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/baloo2-800.woff2) format("woff2")}
+
+:root{
+  --u:1px; --fy:0px;
+  --n:clamp(0.5px, min(calc(100vw / 1440), calc(100vh / 900)), 1.3px);
+  --ts:0 1px 6px rgba(90,70,40,.18);
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+html.m{--n:1px}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#C2B0DC;color:#fff;font-family:Poppins,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;touch-action:pan-y}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.slide.on{visibility:visible;z-index:2}
+html.intro .frame{visibility:hidden}
+.frame{position:absolute;width:calc(1440 * var(--u));height:calc(900 * var(--u));
+  left:calc(50% - 720 * var(--u));top:calc(50% - 450 * var(--u) + var(--fy))}
+.layer{position:absolute;inset:0;will-change:transform}
+.word-text{position:absolute;left:50%;margin:0;font-weight:700;line-height:1;white-space:nowrap;color:#fff}
+.sh{position:absolute;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(60,40,80,.22),transparent);filter:blur(calc(4 * var(--u)))}
+.bottle,.piece{position:absolute}
+.bottle,.bob{background-image:var(--sheet);background-repeat:no-repeat}
+.bob{width:100%;height:100%;animation:bob var(--dur) ease-in-out var(--del) infinite alternate}
+.layer-corner .piece{filter:blur(calc(9 * var(--u)))}
+@keyframes bob{
+  from{transform:translateY(calc(-7 * var(--u))) rotate(calc(var(--r) - 3deg))}
+  to  {transform:translateY(calc( 7 * var(--u))) rotate(calc(var(--r) + 3deg))}
+}
+
+/* ---------- UI ---------- */
+.ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+.ui a,.ui button{pointer-events:auto;background:none;border:0;padding:0;margin:0;color:#fff;
+  font:inherit;text-decoration:none;cursor:pointer;text-shadow:var(--ts)}
+.ui header{position:absolute;left:calc(50 * var(--n));right:calc(50 * var(--n));top:calc(26 * var(--n));
+  height:calc(50 * var(--n));display:flex;align-items:center}
+.ui .logo{font-family:"Baloo 2",Poppins,system-ui,sans-serif;font-weight:800;font-size:calc(51 * var(--n));
+  letter-spacing:-.02em;line-height:1}
+.tabs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;
+  gap:calc(88 * var(--n));font-weight:500;font-size:calc(21 * var(--n))}
+.ui .tabs button{padding:calc(6 * var(--n)) 0;font-weight:500}
+.bar{position:absolute;left:0;top:calc(100% + 2 * var(--n));height:2px;width:0;border-radius:2px;background:#fff;
+  transition:transform .6s cubic-bezier(.65,0,.35,1),width .6s cubic-bezier(.65,0,.35,1)}
+.acct{margin-left:auto;display:flex;align-items:center;gap:calc(22 * var(--n));font-weight:500;font-size:calc(21 * var(--n))}
+.acct span{opacity:.9;text-shadow:var(--ts)}
+.ui .shop{position:absolute;left:50%;bottom:calc(36 * var(--n));transform:translateX(-50%);font-weight:600;
+  font-size:calc(21 * var(--n));letter-spacing:.2em;padding:calc(10 * var(--n)) calc(16 * var(--n))}
+.ui .arrow{position:absolute;bottom:calc(30 * var(--n));width:calc(52 * var(--n));height:calc(52 * var(--n));
+  display:grid;place-items:center}
+.ui .prev{left:calc(36 * var(--n))}
+.ui .next{right:calc(36 * var(--n))}
+.arrow svg{width:calc(28 * var(--n));height:calc(28 * var(--n));fill:none;stroke:#fff;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* opening rise (uses `translate`, so centring transforms stay intact) */
+.rise{transition:opacity 1s var(--ease) var(--d),translate 1s var(--ease) var(--d)}
+html.intro .rise{opacity:0;translate:0 14px}
+
+/* ---------- mobile / portrait (class set by script: width <= 820 or taller than wide) ---------- */
+html.m .ui header{left:20px;right:20px;top:16px;height:40px}
+html.m .ui .logo{font-size:34px}
+html.m .acct{font-size:15px;gap:10px}
+html.m .tabs{top:36px;transform:translateX(-50%);gap:22px;font-size:15px}
+html.m .ui .shop{font-size:15px;bottom:22px}
+html.m .ui .arrow{width:48px;height:48px;bottom:12px}
+html.m .ui .prev{left:8px}
+html.m .ui .next{right:8px}
+html.m .arrow svg{width:24px;height:24px}
+
+@media (prefers-reduced-motion: reduce){
+  .bob{animation:none;transform:rotate(var(--r))}
+  .bar,.rise{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="ui">
+  <header>
+    <a class="logo rise" href="#" style="--d:250ms">Blendy</a>
+    <nav class="tabs rise" style="--d:330ms" aria-label="Flavours"><span class="bar"></span></nav>
+    <div class="acct rise" style="--d:410ms"><a href="#">Cart</a><span aria-hidden="true">|</span><a href="#">Register</a></div>
+  </header>
+  <button class="arrow prev rise" style="--d:490ms" aria-label="Previous flavour">
+    <svg viewBox="0 0 28 28"><path d="M24 14H4 M12 6l-8 8 8 8"/></svg>
+  </button>
+  <a class="shop rise" href="#" style="--d:570ms">SHOP NOW</a>
+  <button class="arrow next rise" style="--d:650ms" aria-label="Next flavour">
+    <svg viewBox="0 0 28 28"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+  const PROXY = 'https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=';
+
+  // piece: [item, x, y, w, rotationDeg, mirror, isCorner]
+  const FLAVOURS = [
+    { name: 'Berry', color: '#C2B0DC', file: 'hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png',
+      items: [[233,60,598,917],[1209,272,569,573],[265,1230,579,572],[1192,1192,626,641]],
+      bottle: [518,138,372],
+      pieces: [[2,383,178,104,0,0,0],[3,960,232,118,0,0,0],[1,295,478,129,-8,0,0],[1,1247,455,123,15,0,0],
+               [2,968,590,110,30,0,0],[1,-15,590,255,0,0,1],[3,1282,40,200,0,0,1]] },
+    { name: 'Kiwi', color: '#B4D58A', file: 'hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png',
+      items: [[217,90,610,874],[1204,257,619,601],[250,1197,619,522],[1200,1186,633,650]],
+      bottle: [504,135,403],
+      pieces: [[2,376,170,144,-150,1,0],[3,960,228,152,0,0,0],[1,303,460,168,0,0,0],[2,1187,462,148,-25,0,0],
+               [2,946,606,150,10,1,0],[1,-10,575,260,0,0,1],[3,1285,30,200,0,0,1]] },
+    { name: 'Banana', color: '#F3DA8A', file: 'hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png',
+      items: [[194,76,579,873],[1205,228,596,597],[230,1181,624,648],[1193,1182,646,659]],
+      bottle: [512,135,383],
+      pieces: [[1,387,147,123,0,0,0],[2,970,223,136,-10,1,0],[3,298,483,132,15,0,0],[2,1245,462,150,20,0,0],
+               [3,950,582,130,-12,0,0],[3,0,585,235,0,0,1],[1,1280,30,190,0,0,1]] },
+    { name: 'Strawberry', color: '#F2AFC0', file: 'hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png',
+      items: [[226,88,594,887],[1190,216,561,653],[257,1168,604,662],[1240,1169,632,686]],
+      bottle: [512,135,386],
+      pieces: [[1,372,142,128,0,0,0],[2,955,225,117,20,0,0],[3,290,455,140,-10,0,0],[3,1250,432,135,15,0,0],
+               [2,962,558,146,-15,0,0],[1,-10,555,245,0,0,1],[1,1285,35,200,20,0,1]] },
+  ];
+  const SHADOWS = [[345,650,170,24],[720,708,320,30],[1318,638,160,22],[1045,760,150,22]]; // cx, cy, w, h
+  const LAYERS = ['word','shadow','bottle','fruit','corner'];
+  const FACTOR = [0.40, 0.30, 0.15, 0.55, 0.75];
+  const COVER_T = [0,.031,.134,.206,.278,.34,.412,.485,.546,.583,.62,.69,.79,.85,.93,1];
+  const COVER_C = [0,.006,.012,.023,.047,.07,.105,.158,.246,.55,.825,.9,.94,.956,.975,1];
+  const SWEEP_MS = 970, INTRO_MS = 900, AUTOPLAY_MS = 2600, IDLE_MS = 6000, SWIPE_PX = 45;
+
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) root.classList.remove('intro');
+
+  const U = n => `calc(${+n.toFixed(4)} * var(--u))`;
+  const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent && parent.appendChild(e); return e; };
+
+  // Size `box` to the crop of sheet item [bx,by,bw,bh] at design width W; paint the crop on `bg`.
+  function crop(box, bg, item, W) {
+    const [bx, by, bw, bh] = item, s = W / bw;
+    box.style.width = U(W);
+    box.style.height = U(bh * s);
+    bg.style.backgroundSize = `${U(2048 * s)} ${U(2048 * s)}`;
+    bg.style.backgroundPosition = `${U(-bx * s)} ${U(-by * s)}`;
+  }
+
+  // ---------- build slides ----------
+  const stage = document.getElementById('stage');
+  const slides = FLAVOURS.map((f, i) => {
+    const sec = el('section', 'slide' + (i === 0 ? ' on' : ''), stage);
+    sec.setAttribute('aria-label', f.name);
+    sec.style.background = f.color;
+    sec.style.setProperty('--sheet', `url("${PROXY}${encodeURIComponent(CDN + f.file)}")`);
+    const frame = el('div', 'frame', sec);
+    const layers = LAYERS.map(n => el('div', 'layer layer-' + n, frame));
+
+    const word = el('h2', 'word-text', layers[0]);
+    word.textContent = f.name;
+
+    for (const [cx, cy, w, h] of SHADOWS) {
+      const s = el('div', 'sh', layers[1]);
+      Object.assign(s.style, { left: U(cx - w / 2), top: U(cy - h / 2), width: U(w), height: U(h) });
+    }
+
+    const [bx, by, bw] = f.bottle;
+    const bottle = el('div', 'bottle', layers[2]);
+    bottle.style.left = U(bx); bottle.style.top = U(by);
+    crop(bottle, bottle, f.items[0], bw);
+
+    for (const [item, x, y, w, rot, mirror, corner] of f.pieces) {
+      const outer = el('div', 'piece', layers[corner ? 4 : 3]);
+      const bob = el('div', 'bob', outer);
+      outer.style.left = U(x); outer.style.top = U(y);
+      if (mirror) outer.style.transform = 'scaleX(-1)';
+      crop(outer, bob, f.items[item], w);
+      bob.style.setProperty('--r', rot + 'deg');
+      bob.style.setProperty('--dur', (3.2 + Math.random() * 1.8).toFixed(2) + 's');
+      bob.style.setProperty('--del', (-Math.random() * 4).toFixed(2) + 's');
+    }
+    return { sec, layers, word, name: f.name };
+  });
+
+  // ---------- tabs ----------
+  const tabs = document.querySelector('.tabs');
+  const bar = tabs.querySelector('.bar');
+  const tabBtns = FLAVOURS.map((f, i) => {
+    const b = el('button', '', tabs);
+    b.type = 'button';
+    b.textContent = f.name;
+    b.addEventListener('click', () => { touch(); if (i !== cur) go(i, i > cur ? 1 : -1); });
+    return b;
+  });
+  function setTab(i) {
+    tabBtns.forEach((b, j) => b.setAttribute('aria-current', String(i === j)));
+    const b = tabBtns[i];
+    bar.style.width = b.offsetWidth + 'px';
+    bar.style.transform = `translateX(${b.offsetLeft}px)`;
+  }
+
+  // ---------- layout ----------
+  let u = 1, mobile = false, cur = 0, busy = false;
+  const inkCache = {};
+  const ctx = document.createElement('canvas').getContext('2d');
+  function ink100(word) {
+    ctx.font = '700 100px Poppins';
+    const m = ctx.measureText(word);
+    return m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  }
+
+  function sizeWord(s, measure) {
+    const ink = (measure || inkCache[s.name] == null) ? (inkCache[s.name] = ink100(s.name)) : inkCache[s.name];
+    const gaps = s.name.length - 1;
+    // Desktop: tighten past 1330, fit to 1400. Mobile: fit 92% of the visible frame.
+    const target = mobile ? Math.min(1440, innerWidth / u) * 0.92 : 1400;
+    const limit = mobile ? target : 1330;
+    let F = 445, ls = 0.005;
+    if (ink * 4.45 + ls * 445 * gaps > limit) {
+      ls = -0.035;
+      F = Math.min(445, target / (ink / 100 + ls * gaps));
+    }
+    const baseline = 403.5 + 0.698 * F / 2;
+    const w = s.word.style;
+    w.fontSize = U(F);
+    w.letterSpacing = ls + 'em';
+    w.top = U(baseline - 0.85 * F);
+    // trailing letter-spacing sits after the last glyph; shift so the ink, not the box, is centred
+    w.transform = `translateX(calc(-50% + ${ls / 2}em))`;
+  }
+
+  function layout(measure) {
+    const w = innerWidth, h = innerHeight;
+    mobile = w <= 820 || h > w;
+    root.classList.toggle('m', mobile);
+    u = mobile ? Math.max(0.05, Math.min(w / 640, (h - 200) / 620)) : Math.min(w / 1440, h / 900);
+    root.style.setProperty('--u', u + 'px');
+    root.style.setProperty('--fy', mobile ? '8px' : '0px');
+    slides.forEach(s => sizeWord(s, measure));
+    setTab(cur);
+  }
+
+  // ---------- flavour change ----------
+  function cover(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let i = 0;
+    while (t > COVER_T[i + 1]) i++;
+    const k = (t - COVER_T[i]) / (COVER_T[i + 1] - COVER_T[i]);
+    return COVER_C[i] + (COVER_C[i + 1] - COVER_C[i]) * (3 * k * k - 2 * k * k * k);
+  }
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOutQuad = x => 1 - (1 - x) * (1 - x);
+
+  function settle(to) {
+    cur = to;
+    slides.forEach((s, i) => {
+      s.sec.classList.toggle('on', i === cur);
+      s.sec.style.clipPath = s.sec.style.visibility = s.sec.style.zIndex = '';
+      s.layers.forEach(l => (l.style.transform = ''));
+    });
+    busy = false;
+  }
+
+  function go(to, dir) {
+    if (busy || to === cur) return;
+    setTab(to);
+    if (reduced) return settle(to);
+    busy = true;
+    const A = slides[cur], B = slides[to];
+    B.sec.style.visibility = 'visible';
+    B.sec.style.zIndex = '1';
+    A.sec.style.zIndex = '2';
+    const t0 = performance.now();
+    (function step(now) {
+      const t = clamp01((now - t0) / SWEEP_MS);
+      const FW = 1440 * u;
+      const c = cover(t);
+      A.sec.style.clipPath = dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+      A.layers.forEach(l => (l.style.transform = `translateX(${-dir * c * 0.14 * FW}px)`));
+      const k = easeOutQuad(clamp01((t - 0.5) / 0.42));
+      B.layers.forEach((l, i) => (l.style.transform = `translateX(${dir * (1 - k) * FACTOR[i] * FW}px)`));
+      if (t < 1 || k < 1) requestAnimationFrame(step);
+      else settle(to);
+    })(t0);
+  }
+  const next = () => go((cur + 1) % slides.length, 1);
+  const prev = () => go((cur - 1 + slides.length) % slides.length, -1);
+
+  // ---------- controls ----------
+  let lastInput = 0;
+  const touch = () => (lastInput = Date.now());
+  document.querySelector('.next').addEventListener('click', () => { touch(); next(); });
+  document.querySelector('.prev').addEventListener('click', () => { touch(); prev(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { touch(); next(); }
+    else if (e.key === 'ArrowLeft') { touch(); prev(); }
+  });
+  let down = null;
+  stage.addEventListener('pointerdown', e => (down = { x: e.clientX, y: e.clientY }));
+  addEventListener('pointerup', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) { touch(); dx < 0 ? next() : prev(); }
+  });
+  addEventListener('pointercancel', () => (down = null));
+  setInterval(() => {
+    if (!document.hidden && Date.now() - lastInput > IDLE_MS) next();
+  }, AUTOPLAY_MS);
+  addEventListener('resize', () => layout(false));
+
+  // ---------- opening ----------
+  layout(true);
+  let revealed = false;
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    layout(true);
+    if (reduced) return;
+    const FW = 1440 * u;
+    busy = true;
+    slides[0].layers.forEach((l, i) =>
+      l.animate([{ transform: `translateX(${FACTOR[i] * FW}px)` }, { transform: 'translateX(0)' }],
+        { duration: INTRO_MS, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)' }));
+    setTimeout(() => (busy = false), INTRO_MS);
+    root.classList.remove('intro');
+  }
+  Promise.all([document.fonts.load('700 100px Poppins'), document.fonts.ready]).then(reveal, reveal);
+  setTimeout(() => { reveal(); root.classList.remove('intro'); }, 3000); // failsafe
+})();
+</script>
+</body>
+</html>
